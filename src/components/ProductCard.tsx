@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Product } from "../data/products";
 import { useCart } from "../context/CartContext";
+import { parseStoredWishlist, readStorage, toggleWishlist, writeStorage } from "../lib/storefront";
 import { ImageWithFallback } from "./ImageWithFallback";
 import { Heart, Star, ShoppingBag } from "lucide-react";
 import { motion } from "framer-motion";
@@ -12,7 +13,9 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addItem } = useCart();
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(() =>
+    parseStoredWishlist(readStorage(localStorage, "vibing_mantra_wishlist")).includes(product.id)
+  );
   const [added, setAdded] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -28,7 +31,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+    const next = toggleWishlist(
+      parseStoredWishlist(readStorage(localStorage, "vibing_mantra_wishlist")),
+      product.id
+    );
+    writeStorage(localStorage, "vibing_mantra_wishlist", JSON.stringify(next));
+    setIsWishlisted(next.includes(product.id));
   };
 
   // Poetic sub-label mapping based on product id
@@ -98,7 +106,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <button
             onClick={handleWishlist}
             className="absolute bottom-5 right-5 z-10 p-3 rounded-full bg-white/95 backdrop-blur border border-border/40 text-cacao hover:text-rose-gold hover:scale-110 active:scale-90 transition-all duration-300 md:opacity-0 md:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 shadow-sm"
-            aria-label="Add to wishlist"
+            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            aria-pressed={isWishlisted}
           >
             <Heart
               className={`w-4 h-4 transition-colors ${

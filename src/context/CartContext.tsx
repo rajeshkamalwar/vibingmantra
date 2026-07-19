@@ -1,10 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import type { Product } from "../data/products";
+import { parseStoredCart, readStorage, writeStorage, type StoredCartItem } from "../lib/storefront";
 
-export interface CartItem {
-  product: Product;
-  quantity: number;
-}
+export type CartItem = StoredCartItem;
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -31,30 +29,29 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem("vibing_mantra_cart");
-    return saved ? JSON.parse(saved) : [];
+    return parseStoredCart(readStorage(localStorage, "vibing_mantra_cart"));
   });
 
   const [giftNote, setGiftNoteState] = useState<string>(() => {
-    return localStorage.getItem("vibing_mantra_gift_note") || "";
+    return readStorage(localStorage, "vibing_mantra_gift_note") || "";
   });
 
   const [ritualWrapping, setRitualWrappingState] = useState<boolean>(() => {
-    return localStorage.getItem("vibing_mantra_ritual_wrap") === "true";
+    return readStorage(localStorage, "vibing_mantra_ritual_wrap") === "true";
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem("vibing_mantra_cart", JSON.stringify(cartItems));
+    writeStorage(localStorage, "vibing_mantra_cart", JSON.stringify(cartItems));
   }, [cartItems]);
 
   useEffect(() => {
-    localStorage.setItem("vibing_mantra_gift_note", giftNote);
+    writeStorage(localStorage, "vibing_mantra_gift_note", giftNote);
   }, [giftNote]);
 
   useEffect(() => {
-    localStorage.setItem("vibing_mantra_ritual_wrap", String(ritualWrapping));
+    writeStorage(localStorage, "vibing_mantra_ritual_wrap", String(ritualWrapping));
   }, [ritualWrapping]);
 
   const showToast = (message: string) => {
@@ -159,6 +156,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
+// This module intentionally exports the provider and its matching hook together.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => {
   const context = useContext(CartContext);
   if (!context) {

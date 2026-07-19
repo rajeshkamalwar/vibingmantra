@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { products } from "../data/products";
 import { PageTransition } from "../components/PageTransition";
 import { CartItem } from "../components/CartItem";
-import { ShoppingBag, ArrowLeft, Gift, FileText, Check, ArrowRight, ShieldCheck, HelpCircle } from "lucide-react";
+import { ShoppingBag, ArrowLeft, Gift, FileText, Check, ArrowRight, HelpCircle } from "lucide-react";
 
 export const CartPage: React.FC = () => {
+  const navigate = useNavigate();
   const {
     cartItems,
     subtotal,
@@ -19,11 +20,9 @@ export const CartPage: React.FC = () => {
     setGiftNote,
     ritualWrapping,
     setRitualWrapping,
-    clearCart,
     addItem
   } = useCart();
 
-  const [checkoutComplete, setCheckoutComplete] = useState(false);
   const [noteOpen, setNoteOpen] = useState(giftNote.length > 0);
 
   // Suggest upsells (products not currently in cart, max 2 items)
@@ -33,40 +32,8 @@ export const CartPage: React.FC = () => {
     .slice(0, 2);
 
   const handleCheckout = () => {
-    // Simulate luxury order completion
-    setCheckoutComplete(true);
-    clearCart();
+    navigate("/checkout");
   };
-
-  if (checkoutComplete) {
-    return (
-      <PageTransition>
-        <div className="max-w-md mx-auto px-6 py-28 text-center flex flex-col items-center gap-6">
-          <div className="w-16 h-16 rounded-full bg-sage/20 border border-sage text-sage flex items-center justify-center shadow-sm animate-pulse">
-            <Check className="w-8 h-8" />
-          </div>
-          
-          <h1 className="font-heading text-4xl font-bold text-cacao">Order Placed</h1>
-          <p className="font-body text-sm text-cacao/75 leading-relaxed">
-            Your sacred order has been received! Our studio artisans are preparing your hand-poured items. We will dispatch details to your email shortly.
-          </p>
-
-          <div className="bg-ivory border border-border/80 rounded-2xl p-4 text-[11px] text-cacao/60 text-left w-full">
-            <span className="font-bold text-cacao block mb-1">Ritual Wrapping enabled:</span>
-            All glass containers are checked for visual perfection and sealed with gold wax stamps. Safe transit guaranteed.
-          </div>
-
-          <Link
-            to="/shop"
-            onClick={() => setCheckoutComplete(false)}
-            className="w-full rounded-full bg-cacao text-ivory py-4 font-semibold hover:bg-clay transition shadow-md"
-          >
-            Continue Sourcing Rituals
-          </Link>
-        </div>
-      </PageTransition>
-    );
-  }
 
   return (
     <PageTransition>
@@ -165,6 +132,9 @@ export const CartPage: React.FC = () => {
                 <div className="flex items-start gap-4">
                   <button
                     onClick={() => setRitualWrapping(!ritualWrapping)}
+                    role="checkbox"
+                    aria-checked={ritualWrapping}
+                    aria-label="Add ritual gift wrapping for ₹149"
                     className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 mt-1 transition-all ${
                       ritualWrapping
                         ? "bg-rose-gold border-rose-gold text-white"
@@ -194,6 +164,7 @@ export const CartPage: React.FC = () => {
                 <div className="flex flex-col gap-3 mt-2 border-t border-border/30 pt-6">
                   <button
                     onClick={() => setNoteOpen(!noteOpen)}
+                    aria-expanded={noteOpen}
                     className="font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors flex items-center gap-2 text-left"
                   >
                     <FileText className="w-4 h-4 text-rose-gold" />
@@ -304,23 +275,24 @@ export const CartPage: React.FC = () => {
                 onClick={handleCheckout}
                 className="w-full rounded-full bg-cacao text-ivory py-4 font-semibold hover:bg-clay hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-md text-sm mb-6 flex items-center justify-center gap-2"
               >
-                Proceed to Secure Checkout
+                <ShoppingBag className="w-4 h-4" />
+                Continue to Checkout
               </button>
 
-              {/* Security guarantees */}
+              {/* Checkout explanation */}
               <div className="flex flex-col gap-3 bg-ivory/60 border border-border/40 rounded-2xl p-4 text-[10px] text-cacao/60 leading-relaxed font-body">
                 <div className="flex items-center gap-2 font-semibold text-cacao">
-                  <ShieldCheck className="w-3.5 h-3.5 text-rose-gold" />
-                  Secure Luxury Encryptions
+                  <ShoppingBag className="w-3.5 h-3.5 text-rose-gold" />
+                  Secure cash-on-delivery checkout
                 </div>
-                <span>Safe SSL servers and zero card logging. Supports UPI, Netbanking, Cards, and Cash-on-Delivery.</span>
+                <span>Your order is saved securely with server-verified pricing and inventory. Pay the delivery partner when your ritual order arrives.</span>
               </div>
 
               {/* Help */}
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-cacao/40 uppercase tracking-widest mt-6 cursor-pointer hover:text-rose-gold transition-colors">
+              <Link to="/contact" className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-cacao/40 uppercase tracking-widest mt-6 hover:text-rose-gold transition-colors">
                 <HelpCircle className="w-3.5 h-3.5" />
                 Need Gifting Assistance?
-              </div>
+              </Link>
 
             </div>
 

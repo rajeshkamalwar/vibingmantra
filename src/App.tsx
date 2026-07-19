@@ -7,9 +7,12 @@ import { Shop } from "./pages/Shop";
 import { CategoryDetail } from "./pages/CategoryDetail";
 import { ProductDetail } from "./pages/ProductDetail";
 import { CartPage } from "./pages/CartPage";
+import { Checkout } from "./pages/Checkout";
 import { About } from "./pages/About";
 import { RitualGuide } from "./pages/RitualGuide";
 import { Contact } from "./pages/Contact";
+import { Wishlist } from "./pages/Wishlist";
+import { Policies } from "./pages/Policies";
 import { SpiritualTattoo } from "./pages/SpiritualTattoo";
 
 const App: React.FC = () => {
@@ -28,12 +31,15 @@ const App: React.FC = () => {
             
             {/* Interactive Cart */}
             <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<Checkout />} />
             
             {/* Editorial / Info Routes */}
             <Route path="about" element={<About />} />
             <Route path="ritual-guide" element={<RitualGuide />} />
             <Route path="tattoo-design" element={<SpiritualTattoo />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="wishlist" element={<Wishlist />} />
+            <Route path="policies" element={<Policies />} />
             
             {/* Fallback to Home */}
             <Route path="*" element={<Navigate to="/" replace />} />

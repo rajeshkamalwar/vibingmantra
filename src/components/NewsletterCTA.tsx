@@ -1,17 +1,19 @@
 import React, { useState } from "react";
 import { Sparkles, Moon, Star } from "lucide-react";
 import { motion } from "framer-motion";
+import { buildMailto } from "../lib/storefront";
 
 export const NewsletterCTA: React.FC = () => {
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
-      setSubmitted(true);
-      setEmail("");
-      setTimeout(() => setSubmitted(false), 5000);
+      window.location.href = buildMailto(
+        "care@vibingmantra.com",
+        "Newsletter subscription request",
+        `Please add ${email.trim()} to the Vibing Mantra newsletter.`
+      );
     }
   };
 
@@ -63,23 +65,12 @@ export const NewsletterCTA: React.FC = () => {
               type="submit"
               className="w-full sm:w-auto shrink-0 rounded-full bg-cacao text-ivory px-8 py-4 font-semibold hover:bg-clay hover:scale-105 active:scale-95 transition-all duration-300 shadow-md text-sm whitespace-nowrap"
             >
-              Subscribe to Circle
+              Request Updates
             </button>
           </form>
 
-          {submitted && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-sm text-clay font-bold mt-4 flex items-center gap-2 bg-sage/20 border border-sage/30 rounded-xl px-4 py-2"
-            >
-              <span className="w-2 h-2 rounded-full bg-sage animate-ping" />
-              Thank you for subscribing! Watch your inbox on the next New Moon. 🌑
-            </motion.div>
-          )}
-
           <span className="text-[10px] text-cacao/40 uppercase tracking-widest font-semibold mt-4">
-            We value your energy. Unsubscribe at any time.
+            Your email app will open so you can send the request yourself.
           </span>
 
         </div>

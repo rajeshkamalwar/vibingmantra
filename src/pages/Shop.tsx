@@ -1,39 +1,42 @@
 import React, { useState, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { products } from "../data/products";
 import { PageTransition } from "../components/PageTransition";
 import { ProductCard } from "../components/ProductCard";
 import { FilterSidebar } from "../components/FilterSidebar";
-import { SlidersHorizontal, ArrowUpDown, X, Sparkles } from "lucide-react";
+import { matchesProductSearch } from "../lib/storefront";
+import { SlidersHorizontal, ArrowUpDown, X, Sparkles, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export const Shop: React.FC = () => {
-  const query = new URLSearchParams(useLocation().search);
-  const intentionParam = query.get("intention") || "";
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedIntention = searchParams.get("intention") || "";
+  const searchTerm = searchParams.get("q") || "";
 
   // State
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedIntention, setSelectedIntention] = useState<string>(intentionParam);
   const [maxPrice, setMaxPrice] = useState<number>(2500);
   const [sortBy, setSortBy] = useState<string>("featured");
   const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
 
-  // Sync intention query param if it changes
-  React.useEffect(() => {
-    if (intentionParam) {
-      setSelectedIntention(intentionParam);
-    }
-  }, [intentionParam]);
+  const setQueryFilter = (key: "intention" | "q", value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
 
   const clearFilters = () => {
     setSelectedCategory("");
-    setSelectedIntention("");
+    setSearchParams(new URLSearchParams(), { replace: true });
     setMaxPrice(2500);
   };
 
   // Filtered & Sorted Products
   const processedProducts = useMemo(() => {
     let result = [...products];
+
+    result = result.filter((product) => matchesProductSearch(product, searchTerm));
 
     // Filter by Category
     if (selectedCategory) {
@@ -73,7 +76,7 @@ export const Shop: React.FC = () => {
     }
 
     return result;
-  }, [selectedCategory, selectedIntention, maxPrice, sortBy]);
+  }, [searchTerm, selectedCategory, selectedIntention, maxPrice, sortBy]);
 
   return (
     <PageTransition>
@@ -92,8 +95,20 @@ export const Shop: React.FC = () => {
           </p>
         </div>
 
-        {/* Toolbar row (mobile filters trigger & sorting) */}
-        <div className="flex items-center justify-between border-b border-border/40 pb-6 mb-10 gap-4">
+        {/* Toolbar row (search, mobile filters trigger & sorting) */}
+        <div className="flex flex-wrap items-center justify-between border-b border-border/40 pb-6 mb-10 gap-4">
+          <label className="relative w-full lg:w-80" htmlFor="search-products">
+            <span className="sr-only">Search products</span>
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-cacao/45" />
+            <input
+              id="search-products"
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setQueryFilter("q", event.target.value)}
+              placeholder="Search products"
+              className="w-full rounded-full border border-border bg-white py-3 pl-11 pr-4 text-sm text-cacao focus:outline-none focus:border-rose-gold shadow-sm"
+            />
+          </label>
           
           {/* Mobile Filter Button */}
           <button
@@ -102,7 +117,7 @@ export const Shop: React.FC = () => {
           >
             <SlidersHorizontal className="w-4 h-4" />
             Filters
-            {((selectedCategory ? 1 : 0) + (selectedIntention ? 1 : 0) + (maxPrice < 2500 ? 1 : 0) > 0) && (
+            {((searchTerm ? 1 : 0) + (selectedCategory ? 1 : 0) + (selectedIntention ? 1 : 0) + (maxPrice < 2500 ? 1 : 0) > 0) && (
               <span className="w-2 h-2 rounded-full bg-rose-gold" />
             )}
           </button>
@@ -139,7 +154,7 @@ export const Shop: React.FC = () => {
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
               selectedIntention={selectedIntention}
-              onSelectIntention={setSelectedIntention}
+              onSelectIntention={(value) => setQueryFilter("intention", value)}
               maxPrice={maxPrice}
               onChangeMaxPrice={setMaxPrice}
               onClearFilters={clearFilters}
@@ -218,7 +233,7 @@ export const Shop: React.FC = () => {
                 }}
                 selectedIntention={selectedIntention}
                 onSelectIntention={(val: string) => {
-                  setSelectedIntention(val);
+                  setQueryFilter("intention", val);
                   setShowMobileFilters(false);
                 }}
                 maxPrice={maxPrice}

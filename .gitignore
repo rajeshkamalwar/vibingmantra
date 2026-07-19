@@ -11,6 +11,13 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+!.env.template
+backend/
+server/private/admin.json
+server/private/*.sqlite*
 
 # Editor directories and files
 .vscode/*

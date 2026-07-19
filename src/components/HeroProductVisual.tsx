@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { imageAssets } from "../data/imageAssets";
+import logo from "../assets/logo.png";
 
 export const HeroProductVisual: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -171,8 +172,12 @@ export const HeroProductVisual: React.FC = () => {
         </div>
 
         {/* Bottom Logo Detail inside visual */}
-        <div className="text-center mt-4 relative z-10 flex items-center justify-center gap-1.5 shrink-0">
-          <span className="font-logo text-3xl text-rose-gold select-none">Vibing Mantra</span>
+        <div className="text-center mt-4 relative z-10 flex items-center justify-center gap-2 shrink-0">
+          <img
+            src={logo}
+            alt="Vibing Mantra Logo"
+            className="h-8 w-auto object-contain mix-blend-multiply"
+          />
           <span className="text-[9px] font-bold text-cacao/30 uppercase tracking-widest">Est. 2026</span>
         </div>
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PageTransition } from "../components/PageTransition";
-import { Mail, Phone, MapPin, Sparkles, Check, Send } from "lucide-react";
-import { motion } from "framer-motion";
+import { buildMailto } from "../lib/storefront";
+import { Mail, Sparkles, Send } from "lucide-react";
 
 export const Contact: React.FC = () => {
   // Local state
@@ -12,20 +12,22 @@ export const Contact: React.FC = () => {
     inquiryType: "General Inquiry",
     message: ""
   });
-  const [submitted, setSubmitted] = useState(false);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.name && formData.email && formData.message) {
-      setSubmitted(true);
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        inquiryType: "General Inquiry",
-        message: ""
-      });
-      setTimeout(() => setSubmitted(false), 5000);
+      const body = [
+        `Name: ${formData.name}`,
+        `Email: ${formData.email}`,
+        `Phone: ${formData.phone || "Not provided"}`,
+        `Inquiry: ${formData.inquiryType}`,
+        "",
+        formData.message
+      ].join("\n");
+      window.location.href = buildMailto(
+        "care@vibingmantra.com",
+        `Website inquiry: ${formData.inquiryType}`,
+        body
+      );
     }
   };
 
@@ -71,33 +73,6 @@ export const Contact: React.FC = () => {
                   <a href="mailto:care@vibingmantra.com" className="text-sm font-semibold text-cacao hover:text-rose-gold transition-colors">
                     care@vibingmantra.com
                   </a>
-                </div>
-              </div>
-
-              {/* WhatsApp / Phone */}
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-white rounded-full text-rose-gold border border-border/30 shadow-sm flex items-center justify-center shrink-0">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-[9px] uppercase font-bold tracking-widest text-cacao/40 block">WhatsApp Support</span>
-                  <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-cacao hover:text-rose-gold transition-colors">
-                    +91 99999 99999
-                  </a>
-                  <span className="text-[10px] text-cacao/40 block mt-0.5 font-semibold">Available Mon-Fri, 10 AM to 6 PM</span>
-                </div>
-              </div>
-
-              {/* Studio location */}
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-white rounded-full text-rose-gold border border-border/30 shadow-sm flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-[9px] uppercase font-bold tracking-widest text-cacao/40 block">Studio Location</span>
-                  <span className="text-sm font-semibold text-cacao">
-                    Vibing Mantra Studios, Bandra West, Mumbai 400050, India
-                  </span>
                 </div>
               </div>
 
@@ -219,19 +194,11 @@ export const Contact: React.FC = () => {
                 className="rounded-full bg-cacao text-ivory py-4 font-semibold hover:bg-clay hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-md text-sm mt-2 flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                Submit Inquiry
+                Open Email Draft
               </button>
-
-              {submitted && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-xs text-clay font-bold mt-4 flex items-center gap-2 bg-sage/20 border border-sage/30 rounded-xl px-4 py-3"
-                >
-                  <Check className="w-4 h-4 text-sage" />
-                  Your message has been sent successfully. We will align back in 24 hours. ✨
-                </motion.div>
-              )}
+              <p className="text-xs text-cacao/50">
+                Your email app will open with the details above. Review and send the draft to complete your inquiry.
+              </p>
 
             </form>
 

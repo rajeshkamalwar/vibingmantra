@@ -6,6 +6,7 @@ import { PageTransition } from "../components/PageTransition";
 import { ProductGallery } from "../components/ProductGallery";
 import { QuantitySelector } from "../components/QuantitySelector";
 import { ProductCard } from "../components/ProductCard";
+import { parseStoredWishlist, readStorage, toggleWishlist, writeStorage } from "../lib/storefront";
 import { Star, Heart, ShoppingBag, ArrowLeft, ChevronDown, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -16,7 +17,9 @@ export const ProductDetail: React.FC = () => {
 
   // Local state
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(() =>
+    parseStoredWishlist(readStorage(localStorage, "vibing_mantra_wishlist")).includes(slug || "")
+  );
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
     inside: true,
     use: false,
@@ -55,6 +58,16 @@ export const ProductDetail: React.FC = () => {
       addItem(product, quantity);
       navigate("/cart");
     }
+  };
+
+  const handleWishlist = () => {
+    if (!product) return;
+    const next = toggleWishlist(
+      parseStoredWishlist(readStorage(localStorage, "vibing_mantra_wishlist")),
+      product.id
+    );
+    writeStorage(localStorage, "vibing_mantra_wishlist", JSON.stringify(next));
+    setIsWishlisted(next.includes(product.id));
   };
 
   if (!product) {
@@ -220,9 +233,10 @@ export const ProductDetail: React.FC = () => {
 
                 {/* Wishlist Icon */}
                 <button
-                  onClick={() => setIsWishlisted(!isWishlisted)}
+                  onClick={handleWishlist}
                   className="p-4 rounded-full border border-border/80 text-cacao hover:text-rose-gold transition-colors flex items-center justify-center shrink-0 shadow-sm"
-                  aria-label="Add to wishlist"
+                  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                  aria-pressed={isWishlisted}
                 >
                   <Heart
                     className={`w-5 h-5 transition-colors ${
@@ -242,6 +256,7 @@ export const ProductDetail: React.FC = () => {
               <div className="border-b border-border/40 py-4">
                 <button
                   onClick={() => toggleAccordion("inside")}
+                  aria-expanded={openAccordions.inside}
                   className="w-full flex items-center justify-between font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors text-left"
                 >
                   <span>What's Inside</span>
@@ -274,6 +289,7 @@ export const ProductDetail: React.FC = () => {
               <div className="border-b border-border/40 py-4">
                 <button
                   onClick={() => toggleAccordion("use")}
+                  aria-expanded={openAccordions.use}
                   className="w-full flex items-center justify-between font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors text-left"
                 >
                   <span>How to Use</span>
@@ -307,6 +323,7 @@ export const ProductDetail: React.FC = () => {
                 <div className="border-b border-border/40 py-4">
                   <button
                     onClick={() => toggleAccordion("ingredients")}
+                    aria-expanded={openAccordions.ingredients}
                     className="w-full flex items-center justify-between font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors text-left"
                   >
                     <span>Ingredients & Materials</span>
@@ -338,6 +355,7 @@ export const ProductDetail: React.FC = () => {
               <div className="border-b border-border/40 py-4">
                 <button
                   onClick={() => toggleAccordion("shipping")}
+                  aria-expanded={openAccordions.shipping}
                   className="w-full flex items-center justify-between font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors text-left"
                 >
                   <span>Shipping & Returns</span>

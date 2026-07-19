@@ -2,18 +2,20 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
 import logo from "../assets/logo.png";
+import { buildMailto } from "../lib/storefront";
 
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
-      setSubscribed(true);
-      setEmail("");
-      setTimeout(() => setSubscribed(false), 4000);
+      window.location.href = buildMailto(
+        "care@vibingmantra.com",
+        "Newsletter subscription request",
+        `Please add ${email.trim()} to the Vibing Mantra newsletter.`
+      );
     }
   };
 
@@ -138,7 +140,7 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
-              <Link to="/about" className="hover:text-rose-gold transition-colors">
+              <Link to="/policies" className="hover:text-rose-gold transition-colors">
                 Shipping & Returns Policy
               </Link>
             </li>
@@ -171,11 +173,7 @@ export const Footer: React.FC = () => {
                 <Send className="w-4 h-4" />
               </button>
             </div>
-            {subscribed && (
-              <p className="text-xs text-rose-gold font-semibold animate-pulse mt-1">
-                Welcome to our mindful circle! ✨
-              </p>
-            )}
+            <p className="text-[10px] text-sand/50">Opens an email draft for you to review and send.</p>
           </form>
         </div>
 
@@ -186,12 +184,11 @@ export const Footer: React.FC = () => {
           <p>© 2026 Vibing Mantra. All rights reserved. Handcrafted with soul and ritual intent in India.</p>
         </div>
         
-        {/* Social Links */}
+        {/* Policy Links */}
         <div className="flex items-center gap-6">
-          <a href="#" className="hover:text-rose-gold transition-colors">Instagram</a>
-          <a href="#" className="hover:text-rose-gold transition-colors">Facebook</a>
-          <a href="#" className="hover:text-rose-gold transition-colors">Pinterest</a>
-          <a href="#" className="hover:text-rose-gold transition-colors">YouTube</a>
+          <Link to="/policies" className="hover:text-rose-gold transition-colors">Privacy</Link>
+          <Link to="/policies" className="hover:text-rose-gold transition-colors">Terms</Link>
+          <Link to="/policies" className="hover:text-rose-gold transition-colors">Shipping & Returns</Link>
         </div>
       </div>
     </footer>

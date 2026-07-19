@@ -128,6 +128,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
         </div>
         <input
           type="range"
+          aria-label="Maximum product price"
           min="500"
           max="2500"
           step="50"

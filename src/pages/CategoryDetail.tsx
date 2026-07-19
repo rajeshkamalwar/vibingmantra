@@ -154,6 +154,7 @@ export const CategoryDetail: React.FC = () => {
                   >
                     <button
                       onClick={() => toggleFaq(idx)}
+                      aria-expanded={activeFaq === idx}
                       className="w-full px-6 py-5 flex items-center justify-between text-left font-heading text-lg font-bold text-cacao hover:text-rose-gold transition-colors"
                     >
                       <span>{faq.question}</span>

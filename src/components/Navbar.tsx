@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { Menu, X, ShoppingBag, User, Search } from "lucide-react";
+import { Menu, X, ShoppingBag, Search, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "../assets/logo.png";
 
@@ -9,7 +9,36 @@ import logo from "../assets/logo.png";
 export const Navbar: React.FC = () => {
   const { totalQuantity } = useCart();
   const [isOpen, setIsOpen] = useState(false);
+  const [showHomeHeader, setShowHomeHeader] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  useEffect(() => {
+    if (!isHome) return;
+
+    const handleScroll = () => {
+      setShowHomeHeader(window.scrollY >= window.innerHeight - 80);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isHome]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   const links = [
     { name: "Home", path: "/" },
@@ -29,7 +58,13 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-ivory/80 backdrop-blur-xl border-b border-border/60">
+    <nav
+      className={`z-50 bg-ivory/80 backdrop-blur-xl border-b border-border/60 transition-all duration-300 ${
+        isHome
+          ? `fixed inset-x-0 top-0 ${showHomeHeader ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"}`
+          : "sticky top-0"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-5 md:px-8 py-4 flex items-center justify-between gap-6">
         
         {/* Left: Brand Logo */}
@@ -57,18 +92,20 @@ export const Navbar: React.FC = () => {
         {/* Right Actions */}
         <div className="flex shrink-0 items-center gap-3 xl:gap-4">
           <Link
-            to="/shop"
+            to="/shop#search-products"
             className="p-2 text-cacao hover:text-rose-gold transition-colors hidden md:block"
             title="Search Products"
+            aria-label="Search products"
           >
             <Search className="w-5 h-5" />
           </Link>
           <Link
-            to="/about"
+            to="/wishlist"
             className="p-2 text-cacao hover:text-rose-gold transition-colors hidden md:block"
-            title="Profile"
+            title="Saved products"
+            aria-label="View saved products"
           >
-            <User className="w-5 h-5" />
+            <Heart className="w-5 h-5" />
           </Link>
           <Link
             to="/cart"
@@ -105,6 +142,8 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 text-cacao hover:text-rose-gold transition-colors lg:hidden"
             aria-label="Toggle Menu"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -115,6 +154,10 @@ export const Navbar: React.FC = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -141,6 +184,14 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-4 mt-12 items-center">
+              <Link
+                to="/wishlist"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 font-body font-semibold text-lg text-cacao"
+              >
+                <Heart className="w-5 h-5 text-rose-gold" />
+                Saved Products
+              </Link>
               <Link
                 to="/cart"
                 onClick={() => setIsOpen(false)}

@@ -4,7 +4,6 @@ import { products } from "../data/products";
 import { articles } from "../data/articles";
 import { PageTransition } from "../components/PageTransition";
 import { ProductCard } from "../components/ProductCard";
-import { HeroProductVisual } from "../components/HeroProductVisual";
 import { NewsletterCTA } from "../components/NewsletterCTA";
 import { ImageWithFallback } from "../components/ImageWithFallback";
 import { Sparkles, ArrowRight, Star, Flame, Droplets, Moon } from "lucide-react";
@@ -80,115 +79,64 @@ export const Home: React.FC = () => {
     <PageTransition>
       
       {/* 1. Cinematic Hero Section */}
-      <section className="relative min-h-[95vh] flex items-center overflow-hidden bg-[radial-gradient(circle_at_15%_20%,hsl(var(--blush)/0.55),transparent_32%),radial-gradient(circle_at_85%_15%,hsl(var(--lavender)/0.50),transparent_34%),radial-gradient(circle_at_80%_80%,hsl(var(--sage)/0.45),transparent_36%),linear-gradient(135deg,hsl(var(--ivory)),hsl(var(--moon)))] pt-16 pb-20 border-b border-border/10">
-        
-        {/* Floating Sparks in Hero */}
-        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <motion.div 
-            animate={{ y: [0, -15, 0], opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 left-1/3 text-rose-gold/60"
-          >
-            <Sparkles className="w-5 h-5 animate-pulse" />
-          </motion.div>
-          <motion.div 
-            animate={{ y: [0, -20, 0], opacity: [0.2, 0.5, 0.2] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/4 right-1/3 text-marigold-soft/60"
-          >
-            <Sparkles className="w-4 h-4 animate-pulse" />
-          </motion.div>
-        </div>
+      <section className="relative min-h-screen flex items-end overflow-hidden bg-cacao text-ivory border-b border-border/10">
+        <img
+          src="/images/vibing-mantra/hero-main.png"
+          alt="Vibing Mantra ritual boutique"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-cacao/65 via-cacao/20 to-cacao/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-cacao/65 via-transparent to-cacao/20" />
 
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-14 items-center relative z-10 w-full mt-4">
-          
-          {/* Left Column Content */}
-          <div className="lg:col-span-6 flex flex-col items-start text-left gap-6">
-            
-            {/* Live Badge */}
+        <div className="relative z-10 w-full px-6 pb-16 md:pb-24">
+          <div className="max-w-7xl mx-auto">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.8 }}
-              className="inline-flex items-center gap-2 rounded-full bg-white/70 backdrop-blur border border-white/60 px-4 py-2 text-[10px] uppercase font-bold tracking-widest shadow-sm text-clay"
+              initial="hidden"
+              animate="visible"
+              variants={staggerContainer}
+              className="max-w-2xl flex flex-col items-start text-left gap-6"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-gold animate-ping" />
-              NEW MOON RITUAL COLLECTION
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ delay: 0.25, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="font-heading text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.88] tracking-[-0.04em] text-cacao font-medium"
-            >
-              Let your <span className="glow-text-gold font-semibold">rituals</span> become the most <span className="glow-text-gold font-semibold">beautiful</span> part of your day.
-            </motion.h1>
-
-            {/* Subtitle */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45, duration: 0.8 }}
-              className="font-body text-base sm:text-lg text-cacao/75 max-w-xl leading-relaxed"
-            >
-              Candles, bath salts, aura kits, and vastu-inspired decor crafted for softer spaces, calmer evenings, and intentional living.
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.7 }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
-            >
-              <Link
-                to="/shop"
-                className="text-center rounded-full bg-cacao text-ivory px-8 py-4.5 font-semibold text-sm hover:bg-clay hover:scale-105 active:scale-95 transition-all duration-300 shadow-[0_16px_40px_rgba(70,45,30,0.15)] btn-shine-sweep"
+              <motion.div
+                variants={fadeUp}
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur border border-white/25 px-4 py-2 text-[10px] uppercase font-bold tracking-widest shadow-sm text-ivory"
               >
-                Shop Rituals
-              </Link>
-              <a
-                href="#intentions"
-                className="text-center rounded-full bg-white/70 border border-white text-cacao px-8 py-4.5 font-semibold text-sm hover:bg-moon hover:scale-105 active:scale-95 transition-all duration-300 shadow-sm"
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-gold animate-ping" />
+                NEW MOON RITUAL COLLECTION
+              </motion.div>
+
+              <motion.h1
+                variants={fadeUp}
+                className="font-heading text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.9] text-ivory font-medium max-w-2xl"
               >
-                Find Your Intention
-              </a>
+                Rituals for a luminous life.
+              </motion.h1>
+
+              <motion.p
+                variants={fadeUp}
+                className="font-body text-base sm:text-lg text-ivory/85 max-w-xl leading-relaxed"
+              >
+                Candles, bath salts, aura kits, and vastu-inspired decor crafted for softer spaces, calmer evenings, and intentional living.
+              </motion.p>
+
+              <motion.div
+                variants={fadeUp}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
+              >
+                <Link
+                  to="/shop"
+                  className="text-center rounded-full bg-ivory text-cacao px-8 py-4.5 font-semibold text-sm hover:bg-sand hover:scale-105 active:scale-95 transition-all duration-300 shadow-[0_16px_40px_rgba(20,14,10,0.22)] btn-shine-sweep"
+                >
+                  Shop Rituals
+                </Link>
+                <a
+                  href="#intentions"
+                  className="text-center rounded-full bg-white/10 border border-white/35 text-ivory px-8 py-4.5 font-semibold text-sm hover:bg-white/20 hover:scale-105 active:scale-95 transition-all duration-300 shadow-sm backdrop-blur"
+                >
+                  Find Your Intention
+                </a>
+              </motion.div>
             </motion.div>
-
-            {/* Social Proof */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8, duration: 0.8 }}
-              className="flex items-center gap-4 mt-6 border-t border-border/20 pt-6 w-full max-w-md"
-            >
-              <div className="flex -space-x-3 select-none">
-                <div className="w-9 h-9 rounded-full bg-blush border border-ivory flex items-center justify-center text-[10px] font-bold text-clay uppercase">M</div>
-                <div className="w-9 h-9 rounded-full bg-lavender border border-ivory flex items-center justify-center text-[10px] font-bold text-cacao uppercase">A</div>
-                <div className="w-9 h-9 rounded-full bg-sage border border-ivory flex items-center justify-center text-[10px] font-bold text-cacao uppercase">K</div>
-                <div className="w-9 h-9 rounded-full bg-marigold-soft border border-ivory flex items-center justify-center text-[10px] font-bold text-cacao uppercase">V</div>
-              </div>
-              <div className="text-left">
-                <div className="flex items-center text-marigold-soft">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-marigold-soft text-marigold-soft" />
-                  ))}
-                </div>
-                <span className="text-[11px] font-bold text-cacao/50 uppercase tracking-widest block mt-0.5">
-                  Loved by 18,000+ Mindful Homes
-                </span>
-              </div>
-            </motion.div>
-
           </div>
-
-          {/* Right Column Product Visuals */}
-          <div className="lg:col-span-6 relative w-full">
-            <HeroProductVisual />
-          </div>
-
         </div>
       </section>
 
